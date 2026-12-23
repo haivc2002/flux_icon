@@ -1,0 +1,7 @@
+builders:
+  flux_icons:
+    import: "package:flux_icon/flux_icons_builder.dart"
+    builder_factories: ["fluxIconsBuilder"]
+    build_extensions: {"$lib$": ["flux_icons.g.dart"]}
+    auto_apply: root_package
+    build_to: source
