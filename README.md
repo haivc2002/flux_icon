@@ -6,7 +6,16 @@ a music note, a heart into a bell, or your own custom icon into any of the
 235 built-in icons. You can mix outline and filled styles in either direction
 without defining an animation for each pair.
 
-![50 pairs of Flux icons morphing between different shapes and styles](demo/demo.gif)
+## Demo
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/haivc2002/flux_icon/main/demo/demo.gif"
+       alt="50 pairs of Flux icons morphing between shapes and styles"
+       width="680"
+       style="border-radius:12px;" />
+  <br>
+  <b>50 animated icon pairs on a continuous loop</b>
+</p>
 
 ## Install
 

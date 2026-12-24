@@ -1,6 +1,6 @@
 name: flux_icon
 description: Animated Flutter icons that morph between shapes, with outline and filled styles, custom SVG paths and typed icon generation.
-version: 0.0.1
+version: 0.0.2
 repository: https://github.com/haivc2002/flux_icon
 issue_tracker: https://github.com/haivc2002/flux_icon/issues
 topics:
