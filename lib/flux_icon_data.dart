@@ -1419,23 +1419,24 @@ class _IconMessage extends FIconsData {
 
   @override
   FluxIconMotion get motion =>
-      FluxIconMotion(transform: _liftFlap, start: .9, durationFactor: 1.35);
+      const _FrameMotion(_foldFlap, start: .68, durationFactor: .95);
 
-  Matrix4 _liftFlap(int index, double t) {
-    if (index != (filled ? 1 : 0)) return Matrix4.identity();
-    final lift = _motionValue(t, const [
-      (0.0, 0.0),
-      (.37, 1.0),
-      (.43, 1.0),
-      (.69, -.10),
-      (1.0, 0.0),
-    ]);
-    // Collapse toward the top seam without flipping the V. Keep the
-    // filled cutout inside the rounded corners and clear it at the seam.
-    return Matrix4.identity()
-      ..translateByDouble(12, 3 * lift, 0, 1)
-      ..scaleByDouble(1 - .26 * lift, 1 - lift, 1, 1)
+  static List<_Stroke> _foldFlap(FIconsData icon, double t, bool capture) {
+    final strokes = _read(icon);
+    if (t >= 1) return strokes;
+    final flap = icon.filled ? 1 : 0;
+    final progress = _ease(t);
+    final fold = Matrix4.identity()
+      ..translateByDouble(12, 3 * (1 - progress), 0, 1)
+      ..scaleByDouble(.74 + .26 * progress, progress, 1, 1)
       ..translateByDouble(-12, 0, 0, 1);
+    return [
+      for (final stroke in strokes)
+        if (stroke.index != flap)
+          stroke
+        else if (t > 0 || !icon.filled)
+          stroke.transformed(fold, capture),
+    ];
   }
 
   @override
@@ -1571,24 +1572,29 @@ class _IconChart extends FIconsData {
 
   @override
   FluxIconMotion get motion =>
-      FluxIconMotion(transform: _growBars, start: .9, durationFactor: 1.35);
+      const _FrameMotion(_growBars, start: .68, durationFactor: 1.15);
 
-  Matrix4 _growBars(int index, double t) {
-    final order = filled ? const [-1, 1, 2, 0] : const [0, 1, 2, -1];
-    final bar = order[index];
-    if (bar < 0 || t >= 1) return Matrix4.identity();
-    final phase = ((t - bar * .16) / .68).clamp(0.0, 1.0);
-    final height = _motionValue(phase, const [
-      (0.0, 1.0),
-      (.25, .26),
-      (.69, 1.19),
-      (1.0, 1.0),
-    ]);
-    final bottom = filled ? 17.86 : 17.062;
-    return Matrix4.identity()
-      ..translateByDouble(0, bottom, 0, 1)
-      ..scaleByDouble(1, height, 1, 1)
-      ..translateByDouble(0, -bottom, 0, 1);
+  static List<_Stroke> _growBars(FIconsData icon, double t, bool capture) {
+    final strokes = _read(icon);
+    if (t >= 1) return strokes;
+    final order = icon.filled ? const [-1, 1, 2, 0] : const [0, 1, 2, -1];
+    final result = <_Stroke>[];
+    for (final stroke in strokes) {
+      final bar = order[stroke.index];
+      if (bar < 0) {
+        result.add(stroke);
+        continue;
+      }
+      final phase = ((t - bar * .16) / .68).clamp(0.0, 1.0);
+      if (phase == 0) continue;
+      final bottom = stroke.path.getBounds().bottom;
+      final grow = Matrix4.identity()
+        ..translateByDouble(0, bottom, 0, 1)
+        ..scaleByDouble(1, _ease(phase), 1, 1)
+        ..translateByDouble(0, -bottom, 0, 1);
+      result.add(stroke.transformed(grow, capture));
+    }
+    return result;
   }
 
   @override

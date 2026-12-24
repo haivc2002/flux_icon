@@ -1,4 +1,4 @@
-/// Scalable outline icons for Flutter.
+/// Animated outline and filled Flutter icons with custom SVG path support.
 library;
 
 import 'dart:math' as math;

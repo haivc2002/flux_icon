@@ -1,55 +1,84 @@
-# flux_icon
+# Flux Icon
 
-Use SVG path data on a 24 × 24 grid. Keep the widget key stable when changing icons.
+**Any icon can morph into any other icon.** Flux Icon animates the transition
+whenever you change the icon on the same Flutter widget. Turn headphones into
+a music note, a heart into a bell, or your own custom icon into any of the
+235 built-in icons. You can mix outline and filled styles in either direction
+without defining an animation for each pair.
+
+![50 pairs of Flux icons morphing between different shapes and styles](demo/demo.gif)
+
+## Install
+
+```sh
+flutter pub add flux_icon
+```
 
 ```dart
 import 'package:flux_icon/flux_icon.dart';
 
-FluxIcon(selected ? FIcons.person : FIcons.eye, size: 48)
+const icon = FluxIcon(FIcons.heart);
 ```
 
-Copy the SVG path's `d` value. Join multiple paths with spaces, using an absolute
-`M` to start each stroke. Set `width` for the whole icon.
-Colors and sizes inherit from IconTheme. The default curve adds a small bounce to the whole icon.
-Use Curves.easeInOut for motion without overshoot.
+## Animate a change
 
-Closed contours pair by area. Open strokes match by position and direction.
-When open arcs follow a closed outline, their tips slide along its perimeter.
-Unpaired strokes shrink or grow from their centers.
+Update the icon on the same widget. Keep its key stable so Flutter can animate
+from the previous shape. The following button switches between two heart styles.
 
-## Navigation and actions
+```dart
+import 'package:flutter/material.dart';
+import 'package:flux_icon/flux_icon.dart';
 
-![Navigation and action icons](doc/navigation_icons.png)
+class FavoriteButton extends StatefulWidget {
+  const FavoriteButton({super.key});
 
-- Arrows and chevrons follow the same naming pattern. Use `FIcons.arrow_left`
-  or `FIcons.chevron_left` with `left`, `right`, `up` or `down`.
-- Common actions include `menu`, `close`, `check`, `minus` and `add`.
-  Use `FIcons.add` for a plain plus or `FIcons.plus` for a boxed plus.
-- Layout and editing controls include `sort`, `list`, `grid`, `expand`,
-  `collapse`, `undo`, `redo` and `drag_handle`.
+  @override
+  State<FavoriteButton> createState() => _FavoriteButtonState();
+}
 
-## Utility icons
+class _FavoriteButtonState extends State<FavoriteButton> {
+  bool saved = false;
 
-![Outline and filled utility icons](doc/utility_icons.png)
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: saved ? 'Remove from favorites' : 'Add to favorites',
+      onPressed: () => setState(() => saved = !saved),
+      icon: FluxIcon(
+        saved ? FIcons.heart_fill : FIcons.heart,
+        size: 32,
+        color: Colors.pink,
+        duration: const Duration(milliseconds: 420),
+      ),
+    );
+  }
+}
+```
 
-The first five columns show `FIcons.car`, `FIcons.dark`, `FIcons.light`,
-`FIcons.language` and `FIcons.earth`. Append `_fill` for the solid variant.
-The last two icons, `FIcons.auto` and `FIcons.wifi`, each have one style.
+Size and color follow the surrounding `IconTheme` by default. Use `strokeWidth`
+to adjust outline thickness, `curve` to change easing and `semanticLabel` to
+describe a standalone icon to screen readers. Some icons add a motion that can
+continue after the main transition, such as the swing of `FIcons.notification`.
 
-## System and action icons
+## Built-in icons
 
-![System and action icons](doc/system_icons.png)
+**235 icons** are available through `FIcons`. The catalog includes **135 outline**
+and **100 filled** icons. For designs with both styles, append `_fill` to the name.
 
-The first row shows `bluetooth`, `fingerprint`, `face_id`, `qr_code`, `refresh`
-and `link`. The next two rows show `battery`, `bank`, `credit_card`, `cloud`,
-`copy` and `share` in outline and filled styles, such as `FIcons.share_fill`.
+| Try this transition | From | To |
+| --- | --- | --- |
+| Outline to outline | `FIcons.headphone` | `FIcons.music` |
+| Filled to filled | `FIcons.message_fill` | `FIcons.chart_fill` |
+| Outline to filled | `FIcons.bookmark` | `FIcons.bookmark_fill` |
+| Show or hide | `FIcons.eye` | `FIcons.eye_slash` |
 
-## Application icons
+[Browse all built-in names](lib/f_icons.dart) or type `FIcons.` in your editor.
 
-The generator is included in `flux_icon`. To generate an app catalog, run
-`flutter pub add --dev build_runner` in your app.
-Define each icon in a Dart library under `lib/` and give it a public
-class with an unnamed const constructor callable without arguments.
+## Add your own icons
+
+Create a public class with a no-argument const constructor in
+`lib/icon_order.dart`. Use SVG path data from the `d` attribute on a 24 × 24 grid.
+For multiple strokes, start each path with an absolute `M`.
 
 ```dart
 import 'package:flux_icon/flux_icon.dart';
@@ -59,45 +88,100 @@ class IconOrder extends FluxIconData {
   const IconOrder();
 
   @override
-  String get data => 'M5 3H19V21L12 19L5 21Z M8 8H16';
+  String get data =>
+      'M5 3H19V21L15.5 19L12 21L8.5 19L5 21Z '
+      'M8 8H16 M8 12H14';
 }
 ```
 
-Run `dart run build_runner build` after adding or renaming icons, or use
-`dart run build_runner watch` during development. Import the generated
-catalog wherever you use your app icons. It also exports the Flux Icon API.
+Use `const FluxIcon(IconOrder())` directly, or generate a typed shortcut.
+Override `width` for a different default stroke thickness. For a solid icon,
+provide closed contours and override `bool get filled => true;`.
+
+### Generate FIcons.ext.order
+
+The generator ships with Flux Icon. Run these commands from your app directory.
+
+```sh
+flutter pub add --dev build_runner
+dart run build_runner build
+```
+
+Import the generated catalog in `lib/main.dart`. It also exports the Flux Icon API.
+Register the catalog before calling `runApp`.
 
 ```dart
+import 'package:flutter/material.dart';
 import 'flux_icons.g.dart';
 
 void main() {
   FluxIconsAdditional.initialized(appIcons);
-  runApp(const MyApp());
+  runApp(MaterialApp(
+    home: Scaffold(
+      body: Center(child: FluxIcon(FIcons.ext.order, semanticLabel: 'Order')),
+    ),
+  ));
 }
-
-Widget orderButton() => FluxIcon(FIcons.ext.order);
 ```
 
-Names must be unique. For example, `@FIconNamed('orderHistory')` generates
-`FIcons.ext.orderHistory`. The spelling `@FluxIconNamed` also works.
-For a standalone icon without generation, use `const FluxIcon(IconOrder())`.
+The annotation supplies the getter name. For example, `@FIconNamed('order')`
+creates `FIcons.ext.order`. Use a unique name for each icon. Run the build again
+after adding or renaming icons, or use `dart run build_runner watch`.
 
-## Destination motion
+## Run the example
 
-Switching between outline and filled icons adds a jump in either direction.
-It peaks at 30% of its duration and settles over the remaining 70%.
-The jump lasts 1.6 times the morph duration and overlaps any destination motion.
+The [example app](example/lib/main.dart) includes five interactive pairs.
+Tap **Custom order** to switch between the generated order icon and a built-in
+check mark. From a checkout of this repository, run the following commands.
 
-```dart
-FluxIcon(notify ? FIcons.notification : FIcons.person)
+```sh
+cd example
+flutter pub get
+flutter run -d chrome
 ```
 
-The bell starts ringing halfway through the morph. Its clapper follows the
-housing and settles last. An icon shown on the first build stays still.
+## Optional IDE previews
 
-To add motion to a custom icon, override the `motion` getter with a `FluxIconMotion`.
-The transform receives the destination stroke index and linear progress
-from 0 to 1. Return a Matrix4 in the icon's 24-unit grid. Use identity at
-the start and end. Both `start` (default 0.5) and `durationFactor` (default 1)
-are relative to the morph duration. Without motion, the icon stops when
-the morph completes.
+**Flux Icon Preview** shows built-in icon shapes on the right side of Dart
+completion suggestions. The original field icon stays on the left.
+The plugin works independently of the Flutter app. Custom `FIcons.ext`
+entries are outside the bundled preview catalog.
+
+In Android Studio or IntelliJ IDEA, open **Settings → Plugins → Marketplace**
+and search for **Flux Icon Preview**. Install it if available for your IDE.
+The Dart plugin must be enabled.
+
+### Install or update from ZIP
+
+If the latest preview is missing from Marketplace or your IDE has not picked
+up the update yet, install the ZIP manually.
+
+1. Open [FluxIconPreview.zip on GitHub](https://github.com/haivc2002/flux_icon_preview/blob/main/FluxIconPreview.zip) and click **Download raw file**. Keep the ZIP intact.
+2. Open **Settings → Plugins** in your IDE.
+3. Click the gear icon and choose **Install Plugin from Disk…**.
+4. Select `FluxIconPreview.zip`, confirm installation and restart the IDE if prompted.
+5. Open a Dart file that imports `package:flux_icon/flux_icon.dart` and type
+   `FIcons.eye` to see the matching previews.
+
+The preview ZIP targets IntelliJ Platform build 261 or later. Check the build
+number under **About** if the IDE reports an incompatible plugin.
+
+## Feedback and icon requests
+
+You can design your own icons for your app. If you’d like to see an icon
+in the built-in collection, [open an issue on GitHub](https://github.com/haivc2002/flux_icon/issues/new)
+and tell me where you’d use it. A sketch or a reference image is welcome.
+
+If you run into a problem while building with Flux Icon, please share a small
+code sample, your Flutter version, and what you expected to happen. For
+animation issues, a short screen recording is especially helpful.
+
+Thank you for using [Flux Icon](https://github.com/haivc2002/flux_icon)
+and helping me improve it for other Flutter developers!
+
+## License
+
+The original Dart code is available under the [MIT License](LICENSE).
+Third-party icon artwork, including designs from [Iconly](https://iconly.pro/),
+is excluded from this grant. See the [Iconly licensing guide](https://iconly.pro/pages/licensing-guide)
+for the terms that apply to those designs.

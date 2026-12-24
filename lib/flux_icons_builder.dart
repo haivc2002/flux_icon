@@ -2,6 +2,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:build/build.dart';
 import 'package:glob/glob.dart';
 
+/// Generates the app catalog and typed getters for annotated icons.
 Builder fluxIconsBuilder(BuilderOptions options) => _FluxIconsBuilder();
 
 const _package = 'package:flux_icon/flux_icon.dart';

@@ -194,19 +194,33 @@ void main() {
     }
   });
 
-  test('message flap flattens against the top seam without inverting', () {
-    for (final icon in [FIcons.message, FIcons.message_fill]) {
-      final flap = icon.filled ? 1 : 0;
+  const oneWay = {
+    FIcons.message,
+    FIcons.message_fill,
+    FIcons.chart,
+    FIcons.chart_fill,
+  };
+
+  test('flap starts at the seam and bars grow only upwards', () {
+    for (final icon in oneWay) {
+      final message = icon == FIcons.message || icon == FIcons.message_fill;
+      final border = icon.filled ? 0 : (message ? 1 : 3);
+      final previous = <int, double>{};
+      final dynamic motion = icon.motion!;
       for (var i = 0; i <= 100; i++) {
-        final matrix = icon.motion!.transform(flap, i / 100);
-        final end = MatrixUtils.transformPoint(matrix, const Offset(6, 9));
-        final tip = MatrixUtils.transformPoint(matrix, const Offset(12, 13));
-        expect(tip.dy, greaterThanOrEqualTo(end.dy));
-        if (i == 40) {
-          expect(end.dy, 3);
-          expect(tip.dy, 3);
+        final List<dynamic> strokes = motion.frame(icon, i / 100, false);
+        for (final stroke in strokes) {
+          final int index = stroke.index;
+          if (index == border) continue;
+          final Rect bounds = stroke.path.getBounds();
+          final extent = message ? bounds.bottom - 3 : bounds.height;
+          if (i == 0) expect(extent, closeTo(0, .001));
+          expect(extent, greaterThanOrEqualTo((previous[index] ?? 0) - .001));
+          previous[index] = extent;
         }
       }
+      expect(previous, hasLength(message ? 1 : 3));
+      expect(previous.values, everyElement(greaterThan(3)));
     }
   });
 
@@ -341,6 +355,7 @@ void main() {
         if (effect.intermediateFraction == 0) {
           expect(effect.intermediate, isNotNull);
         } else if (!const {
+          ...oneWay,
           FIcons.earth,
           FIcons.earth_fill,
           FIcons.dark,

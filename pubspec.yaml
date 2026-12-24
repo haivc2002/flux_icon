@@ -1,6 +1,14 @@
 name: flux_icon
-description: "Scalable Flutter outline icons with customizable color, size and stroke width."
+description: Animated Flutter icons that morph between shapes, with outline and filled styles, custom SVG paths and typed icon generation.
 version: 0.0.1
+repository: https://github.com/haivc2002/flux_icon
+issue_tracker: https://github.com/haivc2002/flux_icon/issues
+topics:
+  - icons
+  - animation
+  - flutter
+  - svg
+  - morphing
 
 environment:
   sdk: ^3.13.1
@@ -8,7 +16,7 @@ environment:
 
 dependencies:
   analyzer: ^14.1.0
-  build: ^4.0.11
+  build: ">=4.0.11 <6.0.0"
   glob: ^2.2.0
   path_drawing: ^1.0.1
   flutter:
